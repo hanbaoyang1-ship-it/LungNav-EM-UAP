@@ -1,0 +1,35 @@
+% Publication-Ready Booktabs Tables 5 & 6 for LungNav v4.2 (CMPB / Medical Physics / IJCARS)
+\begin{table*}[htbp]
+\centering\scriptsize
+\caption{Component-wise ablation study (M1, M2, M3) and comparison against uniform conservative margins on MSD Task06\_Lung ($N=63$).}
+\label{tab:ablation_uniform}
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Method / Variant} & \textbf{Tier-1 (\%)} & \textbf{L2 Safe (\%) [Min]} & \textbf{L3 Safe (\%) [Min]} & \textbf{L3 $\ge$90\%} & \textbf{Lung (mm)} & \textbf{Total (mm)} & \textbf{Pleura ($^\circ$)} & \textbf{OutPlane ($^\circ$)} & \textbf{$p$ vs.\ B5 (L3 / Total)} \\
+\midrule
+B4: Static-Dual Baseline (v3.2) & 88.9 & $98.27\pm6.12$ [57.0] & $95.65\pm9.42$ [41.0] & 85.7 & $26.20\pm16.52$ & $75.86\pm20.70$ & $28.67\pm15.91$ & $15.64\pm12.77$ & $<0.001$ / 0.075 \\
+A1: +Adaptive HU (M1 Only) & 92.1 & $98.60\pm7.03$ [45.5] & $96.83\pm9.80$ [31.2] & 88.9 & $25.41\pm16.18$ & $73.33\pm19.21$ & $27.12\pm16.91$ & $13.22\pm11.43$ & 0.200 / 0.952 \\
+A2: +Depth-Adaptive EM (M2 Only) & 77.8 & $99.26\pm3.24$ [80.8] & $97.47\pm7.02$ [58.5] & 96.8 & $27.44\pm18.15$ & $79.49\pm22.39$ & $30.87\pm16.65$ & $17.62\pm12.90$ & 0.046 / $9.39\times 10^{-6}$ \\
+A3: +M1+M2 (Linear Scalar, No Pareto) & 90.5 & $99.68\pm2.52$ [80.0] & $98.93\pm4.85$ [61.8] & 98.4 & $25.23\pm17.31$ & $74.65\pm22.22$ & $25.37\pm18.05$ & $13.52\pm11.34$ & 0.008 / 0.031 \\
+B4-U: Uniform Margin (6.5/4.0 mm) + M1+M3 & 88.9 & $99.67\pm2.58$ [79.5] & $98.88\pm4.59$ [64.0] & 98.4 & $25.57\pm16.02$ & $76.32\pm22.47$ & $26.89\pm16.95$ & $15.67\pm12.95$ & 0.009 / $2.09\times 10^{-5}$ \\
+\textbf{B5: Full EM-UAP v4.2 (M1+M2+M3, Ours)} & 90.5 & $99.66\pm2.52$ [80.0] & $98.67\pm4.85$ [61.8] & 98.4 & $24.97\pm17.44$ & $73.95\pm21.80$ & $25.60\pm17.18$ & $12.85\pm11.03$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[htbp]
+\centering\scriptsize
+\caption{TOPSIS preference weight sensitivity analysis across five clinician profiles on the exact Pareto front ($N=63$).}
+\label{tab:topsis_sensitivity}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Preference Profile} & \textbf{Weights ($w_1,w_2,w_3$)} & \textbf{Changed} & \textbf{L2 Safe (\%) [Min]} & \textbf{L3 Safe (\%) [Min]} & \textbf{Lung (mm)} & \textbf{Total (mm)} & \textbf{Pleura ($^\circ$)} & \textbf{OutPlane ($^\circ$)} \\
+\midrule
+W0: Balanced (Default B5) & (0.45, 0.30, 0.25) & 0/63 & $99.66\pm2.52$ [80.0] & $98.67\pm4.85$ [61.8] & $24.97\pm17.44$ & $73.95\pm21.80$ & $25.60\pm17.18$ & $12.85\pm11.03$ \\
+W1: Safety-First (Risk-Averse) & (0.70, 0.15, 0.15) & 22/63 & $99.67\pm2.52$ [80.0] & $98.81\pm4.83$ [61.8] & $25.40\pm17.42$ & $74.38\pm21.96$ & $26.59\pm17.33$ & $14.08\pm11.88$ \\
+W2: Trauma-Min (Emphysema) & (0.25, 0.55, 0.20) & 25/63 & $99.63\pm2.52$ [80.0] & $98.41\pm4.87$ [61.8] & $24.33\pm16.83$ & $74.64\pm22.00$ & $23.58\pm17.69$ & $13.99\pm11.47$ \\
+W3: Access-Short (Ergonomic) & (0.25, 0.20, 0.55) & 31/63 & $99.65\pm2.52$ [80.0] & $98.65\pm4.86$ [61.8] & $25.87\pm17.30$ & $72.97\pm21.57$ & $27.20\pm17.22$ & $11.12\pm10.63$ \\
+W4: Equal Weights (Unweighted) & (0.33, 0.33, 0.33) & 10/63 & $99.66\pm2.52$ [80.0] & $98.58\pm4.84$ [61.8] & $25.03\pm17.42$ & $73.72\pm21.70$ & $25.84\pm17.29$ & $12.59\pm10.63$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

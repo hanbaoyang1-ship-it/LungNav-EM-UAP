@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark results in your research, please cite it as below."
+title: "LungNav v4.2 (EM-UAP): Physics-Decoupled and Electromagnetic Uncertainty-Aware Multi-Objective 3D Trajectory Planning for Percutaneous Lung Biopsy"
+version: 4.2.0
+date-released: 2026-12-16
+license: MIT
+keywords:
+  - percutaneous-lung-biopsy
+  - surgical-navigation
+  - electromagnetic-tracking
+  - trajectory-planning
+  - chance-constrained-optimization
+  - pareto-optimization
+  - topsis
+  - medical-imaging
+  - 3d-slicer
+authors:
+  - family-names: "YourLastName"
+    given-names: "YourFirstName"

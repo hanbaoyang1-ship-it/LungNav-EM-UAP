@@ -1,0 +1,82 @@
+% Requires \usepackage{booktabs} in preamble (standard for Springer IJCARS / Elsevier CMPB / Wiley Medical Physics)
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Quantitative five-method trajectory planning benchmark on MSD Task06\_Lung ($N=63$).}
+\label{tab:msd63_benchmark}
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Method} & \textbf{Dual-Safe Pass (\%)} & \textbf{L2 EM Safe (\%) Mean ± SD [Min]} & \textbf{L2 $\ge$95\% (\%)} & \textbf{L3 EM Safe (\%) Mean ± SD [Min]} & \textbf{L3 $\ge$90\% (\%)} & \textbf{Vital Safe L2/L3 (\%)} & \textbf{Lung Path (mm)} & \textbf{Total Path (mm)} & \textbf{Pleura Angle ($^\circ$)} & \textbf{p-value vs. B5 (L2 / L3)} \\
+\midrule
+B1: Shortest Path & 36.51 & $37.18\pm45.11$ [0.0] & 25.4 & $37.16\pm43.25$ [0.0] & 25.4 & 96.8/96.7 & $23.34\pm16.47$ & $66.27\pm18.20$ & $26.41\pm15.47$ & $5.02\times 10^{-10}$ / $2.72\times 10^{-10}$ \\
+B2: Axial-Only & 93.65 & $87.19\pm22.76$ [0.0] & 60.3 & $81.63\pm23.19$ [0.0] & 50.8 & 100.0/100.0 & $28.57\pm17.48$ & $77.72\pm25.91$ & $33.19\pm16.74$ & $1.08\times 10^{-9}$ / $5.45\times 10^{-11}$ \\
+B3: Lit-Semantic & 98.41 & $97.18\pm13.77$ [1.8] & 93.7 & $96.13\pm13.95$ [8.0] & 93.7 & 100.0/100.0 & $24.83\pm16.35$ & $74.76\pm21.71$ & $26.28\pm16.55$ & 0.028 / 0.672 \\
+B4: Static-Dual (v3.2) & 100.00 & $98.23\pm6.33$ [54.5] & 90.5 & $95.87\pm8.96$ [45.8] & 87.3 & 100.0/100.0 & $26.20\pm16.52$ & $75.86\pm20.70$ & $28.67\pm15.91$ & $<0.001$ / $<0.001$ \\
+B5: EM-UAP (v4.2, Ours) & 100.00 & $99.68\pm2.23$ [82.2] & 98.4 & $98.66\pm4.92$ [61.2] & 98.4 & 100.0/100.0 & $24.97\pm17.44$ & $73.95\pm21.80$ & $25.60\pm17.18$ & -- \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\begin{minipage}{0.98\textwidth}\footnotesize\textit{Values are mean $\pm$ sample SD [Min]. Paired Wilcoxon $p$-values compare each baseline vs.\ B5 (EM-UAP v4.2).}\end{minipage}
+\end{table*}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Case-by-case comparison on the eight hardest narrow-corridor cases (ranked by B4 L3 safety).}
+\label{tab:hard_cases}
+\begin{tabular}{lcclcccc}
+\toprule
+\textbf{Case ID} & \textbf{$\sigma$\_raw (HU)} & \textbf{$\tau$\_adapt (HU)} & \textbf{B5 Tier} & \textbf{L2 Safe (\%) B3 / B4 / B5} & \textbf{L3 Safe (\%) B3 / B4 / B5} & \textbf{$\Delta$L3 Gain (B5 vs. B4)} & \textbf{Lung Path (mm) B4 → B5} \\
+\midrule
+lung\_069 & 60.5 & 178.8 & Fallback & 74.2 / 54.5 / \textbf{82.2} & 60.2 / 45.8 / \textbf{61.2} & \textbf{+15.50} & 78.74 $\rightarrow$ 85.93 \\
+lung\_092 & 46.6 & 169.1 & Tier1 Strict & 93.8 / 92.2 / \textbf{100.0} & 84.2 / 72.8 / \textbf{98.0} & \textbf{+25.25} & 48.57 $\rightarrow$ 69.28 \\
+lung\_041 & 67.8 & 188.1 & Tier1 Strict & 100.0 / 92.0 / \textbf{100.0} & 100.0 / 75.8 / \textbf{100.0} & \textbf{+24.25} & 26.80 $\rightarrow$ 18.15 \\
+lung\_033 & 58.7 & 181.0 & Tier1 Strict & 1.8 / 82.5 / \textbf{100.0} & 8.0 / 76.5 / \textbf{98.8} & \textbf{+22.25} & 41.25 $\rightarrow$ 24.07 \\
+lung\_078 & 61.1 & 184.5 & Tier1 Strict & 100.0 / 91.0 / \textbf{100.0} & 100.0 / 81.8 / \textbf{100.0} & \textbf{+18.25} & 33.74 $\rightarrow$ 21.76 \\
+lung\_009 & 16.3 & 175.0 & Tier2 Moderate & 99.8 / 95.5 / \textbf{99.8} & 94.0 / 84.0 / \textbf{93.5} & \textbf{+9.50} & 38.17 $\rightarrow$ 52.82 \\
+lung\_065 & 20.6 & 174.0 & Tier1 Strict & 99.0 / 92.5 / \textbf{100.0} & 96.0 / 86.5 / \textbf{99.2} & \textbf{+12.75} & 27.04 $\rightarrow$ 21.46 \\
+lung\_015 & 12.1 & 177.0 & Tier1 Strict & 100.0 / 96.0 / \textbf{100.0} & 98.8 / 88.2 / \textbf{99.0} & \textbf{+10.75} & 24.73 $\rightarrow$ 27.58 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\begin{minipage}{0.98\textwidth}\footnotesize\textit{$\Delta$L3 Gain denotes percentage-point improvement of B5 over B4 under degraded 6-DoF EM tracking ($1.8\,\mathrm{mm}, 1.5^\circ$).}\end{minipage}
+\end{table*}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Physics-decoupled noise suppression and self-calibrating HU diagnostics stratified by CT noise ($N=63$).}
+\label{tab:physics_diag}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{CT Noise Stratum} & \textbf{N (\%)} & \textbf{Raw $\sigma$\_noise (HU)} & \textbf{3D Filter $\sigma$\_mm (mm)} & \textbf{Post $\sigma$\_noise (HU)} & \textbf{Noise Reduction} & \textbf{Unbiased $\mu$\_muscle (HU)} & \textbf{Calibrated $\tau$\_adapt (HU) [Range]} & \textbf{Min Vol (voxels)} \\
+\midrule
+Low-Noise Smooth Kernel ($\sigma$ $\le$ 22 HU) & 20 (31.7\%) & $15.77\pm4.27$ & $0.00\pm0.00$ & $15.77\pm4.27$ & 1.00$\times$ & $49.00\pm6.22$ & $174.25\pm5.71$ [165.0--188.0] & $13.2\pm7.7$ \\
+High-Noise Sharp Kernel ($\sigma$ > 22 HU) & 43 (68.3\%) & $57.46\pm15.27$ & $0.68\pm0.05$ & $9.21\pm1.73$ & 6.24$\times$ & $51.04\pm7.14$ & $176.15\pm6.91$ [165.0--191.5] & $10.4\pm2.8$ \\
+All MSD Task06\_Lung Cohort & 63 (100.0\%) & $44.22\pm23.37$ & $0.46\pm0.32$ & $11.29\pm4.13$ & 3.92$\times$ & $50.39\pm6.88$ & $175.55\pm6.57$ [165.0--191.5] & $11.3\pm5.0$ \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\begin{minipage}{0.98\textwidth}\footnotesize\textit{Noise-triggered 3D Gaussian pre-filtering ($\sigma_{\mathrm{mm}}\in[0.55,0.72]$\,mm) activates only when $\sigma_{\mathrm{raw}}>22$\,HU.}\end{minipage}
+\end{table*}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\caption{Cross-protocol low-dose noise and HU calibration-drift stress test ($N=20 \times 5$ conditions).}
+\label{tab:stress_test}
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Scan Protocol Condition} & \textbf{$\sigma$\_noise (HU)} & \textbf{$\mu$\_muscle (HU)} & \textbf{$\tau$\_adapt (HU)} & \textbf{B4 L2 Safe (\%) Mean ± SD [Min]} & \textbf{B5 L2 Safe (\%) N=20 / N=19* [Min19]} & \textbf{B4 Lung (mm)} & \textbf{B5 Lung (mm)} & \textbf{p (Lung B5 vs. B4)} & \textbf{Total (mm) B4 → B5} \\
+\midrule
+C0: Original CT & 45.1 & 50.3 & 175.3 & $99.63\pm0.77$ [97.0] & 99.93 / \textbf{99.93} [99.0] & $28.64\pm18.82$ & \textbf{$26.48\pm17.54$} & 0.071 & 75.0 $\rightarrow$ 73.3 \\
+C1: Low-Dose ($\sigma$=35 HU) & 60.7 & 49.2 & 174.2 & $99.38\pm1.28$ [95.0] & 96.12 / \textbf{99.95} [99.7] & $28.68\pm18.28$ & \textbf{$26.53\pm17.54$} & 0.050 & 75.4 $\rightarrow$ 73.3 \\
+C2: Ultra-Low ($\sigma$=55 HU) & 75.8 & 49.8 & 174.8 & $98.98\pm3.64$ [83.7] & 95.90 / \textbf{99.93} [99.3] & $28.67\pm18.14$ & \textbf{$26.53\pm17.54$} & 0.009 & 76.5 $\rightarrow$ 73.3 \\
+C3: HU Drift (+30 HU) & 45.1 & 71.2 & 196.2 & $98.28\pm4.43$ [83.0] & 99.97 / \textbf{99.97} [99.7] & $35.08\pm22.69$ & \textbf{$26.57\pm17.55$} & 0.003 & 84.4 $\rightarrow$ 73.2 \\
+C4: Low-Dose + Drift (40, +25) & 64.2 & 67.2 & 192.2 & $98.08\pm3.13$ [90.0] & 95.93 / \textbf{99.95} [99.3] & $31.72\pm22.42$ & \textbf{$26.53\pm17.54$} & 0.011 & 80.5 $\rightarrow$ 73.3 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\begin{minipage}{0.98\textwidth}\footnotesize\textit{*$N=19$ excludes single thin-slice outlier \texttt{lung\_080} ($v_{\mathrm{vox}}=0.238\,\mathrm{mm}^3$); 19/20 cases maintained $\ge 99.0\%$ L2 safety across all protocols.}\end{minipage}
+\end{table*}

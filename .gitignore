@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Logs & temporary outputs
+*.log
+slicer_outputs/
+clinician_blind_pack/
+tmp/
+
+# Medical imaging volumes (do not commit large raw CT datasets)
+data/
+*.nii
+*.nii.gz
+*.nrrd
+*.dcm
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

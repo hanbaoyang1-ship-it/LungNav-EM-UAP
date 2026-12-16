@@ -1,0 +1,11 @@
+﻿Condition,Method,SigmaNoise_mean_HU,MuMuscle_mean_HU,TauAdapt_mean_HU,L2_Safe_mean,L2_Safe_min,Lung_mean_mm,Total_mean_mm
+C0_Original,B4_StaticDual_v32,45.1,50.3,175.3,99.63,97.0,28.64,74.96
+C0_Original,B5_EM_UAP_v42,45.1,50.3,175.3,99.93,99.0,26.48,73.29
+C1_LowDose_35HU,B4_StaticDual_v32,60.7,49.2,174.2,99.38,95.0,28.68,75.44
+C1_LowDose_35HU,B5_EM_UAP_v42,60.7,49.2,174.2,96.12,23.33,26.53,73.32
+C2_UltraLow_55HU,B4_StaticDual_v32,75.8,49.8,174.8,98.98,83.67,28.67,76.46
+C2_UltraLow_55HU,B5_EM_UAP_v42,75.8,49.8,174.8,95.9,19.33,26.53,73.32
+C3_Shift_Plus30,B4_StaticDual_v32,45.1,71.2,196.2,98.28,83.0,35.08,84.41
+C3_Shift_Plus30,B5_EM_UAP_v42,45.1,71.2,196.2,99.97,99.67,26.57,73.23
+C4_LowDose_Shift,B4_StaticDual_v32,64.2,67.2,192.2,98.08,90.0,31.72,80.54
+C4_LowDose_Shift,B5_EM_UAP_v42,64.2,67.2,192.2,95.93,19.67,26.53,73.33
