@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LungNav v4.2 (EM-UAP) — Uncertainty-Aware 3D Lung Biopsy Planning</title>
+  <meta name="description" content="Physics-decoupled and 6-DoF electromagnetic uncertainty-aware multi-objective 3D trajectory planning for CT-guided percutaneous lung biopsy." />
+
+  <!-- Clean Academic Fonts (with instant system fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f8fafc;
+      --bg-card: #ffffff;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.10);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --max-w: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0f766e, #10b981);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-secondary);
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 0.38rem 0.7rem;
+      border-radius: 8px;
+      transition: all 0.16s ease;
+    }
+    .nav-links a:hover {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Container & Sections */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    section {
+      padding: 4.2rem 0;
+    }
+    section.alt {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-header {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 2.4rem auto;
+    }
+    .sec-kicker {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      padding: 0.24rem 0.72rem;
+      border-radius: 999px;
+      margin-bottom: 0.7rem;
+    }
+    h2 {
+      margin: 0 0 0.6rem 0;
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .sec-desc {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 1rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4.4rem 0 3.6rem 0;
+      background: radial-gradient(circle at 50% -10%, rgba(15, 118, 110, 0.08), transparent 55%),
+                  linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .venue-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: #ffffff;
+      border: 1px solid #ccfbf1;
+      padding: 0.34rem 0.9rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      max-width: 940px;
+      margin: 0 auto 1.15rem auto;
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .hero h1 span.grad {
+      background: linear-gradient(120deg, #0f766e, #2563eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .authors {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.3rem;
+    }
+    .authors a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .authors a:hover { text-decoration: underline; }
+    .affiliation {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-bottom: 2.6rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      padding: 0.64rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+    .btn-primary:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+    .btn-teal {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+    .btn-teal:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Hero KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .kpi-val {
+      font-size: 1.72rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+    .kpi-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 0.35rem;
+    }
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 0.18rem;
+    }
+
+    /* Abstract Box */
+    .abstract-box {
+      max-width: 920px;
+      margin: 0 auto 2.5rem auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.9rem;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.98rem;
+      color: #334155;
+      text-align: justify;
+    }
+
+    /* Figure Frame */
+    .fig-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow-md);
+      margin: 0 auto;
+    }
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      cursor: zoom-in;
+      transition: opacity 0.15s ease;
+    }
+    .fig-card img:hover { opacity: 0.96; }
+    .fig-caption {
+      margin-top: 0.85rem;
+      padding: 0 0.35rem;
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+    .fig-caption strong { color: var(--ink); }
+
+    /* Method 3-Column Cards */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .method-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .m-badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+    .m1-badge { background: #ccfbf1; color: #0f766e; }
+    .m2-badge { background: #dbeafe; color: #1d4ed8; }
+    .m3-badge { background: #dcfce7; color: #15803d; }
+    .method-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .method-card p {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+    }
+    .eq-box {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.86rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .method-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+    }
+    .method-list li { margin-bottom: 0.32rem; }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.8rem;
+    }
+    .tab-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+      padding: 0.56rem 1.05rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+    .tab-panel { display: none; animation: fadeIn 0.24s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Academic Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.8rem;
+    }
+    .table-title {
+      padding: 0.9rem 1.2rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    thead th {
+      text-align: center;
+      padding: 0.72rem 0.65rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #f8fafc;
+      border-bottom: 2px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    thead th:first-child, tbody td:first-child { text-align: left; padding-left: 1.1rem; }
+    tbody td {
+      text-align: center;
+      padding: 0.64rem 0.65rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.highlight-row {
+      background: var(--emerald-soft);
+      font-weight: 700;
+    }
+    tbody tr.highlight-row td { color: #065f46; }
+    .table-note {
+      padding: 0.75rem 1.2rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+      background: #fcfcfd;
+    }
+
+    /* Interactive Lab */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 1.4rem;
+      margin-bottom: 2rem;
+    }
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-card h3 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .panel-sub {
+      margin: 0 0 1rem 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+    .slider-group { margin-bottom: 0.9rem; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--primary);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .sim-readout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+    .readout-pill {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 0.7rem;
+      text-align: center;
+    }
+    .readout-pill .rv {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .readout-pill .rl {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
+    }
+    canvas#emCanvas {
+      width: 100%;
+      height: 270px;
+      display: block;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    /* TOPSIS Weight Selector */
+    .weight-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.1rem;
+    }
+    .w-btn {
+      padding: 0.42rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .w-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .w-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+    }
+    .wm-box {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.75rem;
+    }
+    .wm-k { font-size: 0.75rem; color: var(--ink-muted); font-weight: 600; }
+    .wm-v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.15rem;
+    }
+    .wm-bar-bg {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin-top: 0.42rem;
+      overflow: hidden;
+    }
+    .wm-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 63-Case Cohort Explorer */
+    .explorer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip {
+      padding: 0.36rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .search-box input, .search-box select {
+      padding: 0.42rem 0.72rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-family: inherit;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .explorer-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .tag-tier {
+      display: inline-block;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .t-strict { background: #dcfce7; color: #166534; }
+    .t-mod    { background: #fef3c7; color: #92400e; }
+    .t-relax  { background: #fee2e2; color: #991b1b; }
+    .gain-pos { color: #059669; font-weight: 700; }
+
+    /* Code & BibTeX Blocks */
+    .code-card {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin-bottom: 1.2rem;
+      box-shadow: var(--shadow-md);
+    }
+    .code-card pre { margin: 0; white-space: pre; }
+    .copy-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      padding: 0.3rem 0.68rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Footer */
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 2.5rem 0;
+      text-align: center;
+      font-size: 0.86rem;
+    }
+    footer a { color: #5eead4; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .method-grid { grid-template-columns: 1fr; }
+      .sim-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .w-metrics, .sim-readout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>LungNav v4.2 <span style="color:var(--primary);font-weight:700;">EM-UAP</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results &amp; Figures</a>
+        <a href="#interactive">Interactive Lab</a>
+        <a href="#reproduce">Reproducibility</a>
+        <a href="#citation">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero" id="top">
+    <div class="container">
+      <div class="venue-pill">
+        <span>EM-UAP v4.2</span>
+        <span>&middot;</span>
+        <span>CT-Guided Percutaneous Lung Biopsy Navigation</span>
+      </div>
+
+      <h1>
+        <span class="grad">LungNav v4.2 (EM-UAP)</span>: Physics-Decoupled and Electromagnetic Uncertainty-Aware 3D Trajectory Planning for Percutaneous Lung Biopsy
+      </h1>
+
+      <div class="authors">
+        <a href="https://github.com/hanbaoyang1-ship-it" target="_blank" rel="noopener">Baoyang Han</a>
+      </div>
+      <div class="affiliation">
+        Electromagnetic Navigation &amp; Medical Image Computing &middot; Evaluated on MSD Task06_Lung (N = 63) &amp; Cross-Protocol Stress Suite
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/hanbaoyang1-ship-it/LungNav-EM-UAP" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Code (GitHub)
+        </a>
+        <a class="btn btn-teal" href="#interactive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>
+          Interactive Explorer
+        </a>
+        <a class="btn btn-outline" href="https://github.com/hanbaoyang1-ship-it/LungNav-EM-UAP/tree/main/results" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          Benchmark CSVs
+        </a>
+        <a class="btn btn-outline" href="https://github.com/hanbaoyang1-ship-it/LungNav-EM-UAP/tree/main/assets/tables" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          LaTeX Tables
+        </a>
+        <a class="btn btn-outline" href="#citation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>
+          BibTeX
+        </a>
+      </div>
+
+      <!-- Key Headline Metrics -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">100.0%</div>
+          <div class="kpi-label">Dual-Safe &amp; Vital-Organ Safety</div>
+          <div class="kpi-sub">63 / 63 MSD Task06_Lung cases</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">99.68%</div>
+          <div class="kpi-label">L2 Standard EM Safety</div>
+          <div class="kpi-sub">1.2 mm, 1.0&deg; &middot; p = 2.21&times;10<sup>&minus;4</sup> vs. B4</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">98.66%</div>
+          <div class="kpi-label">L3 Degraded EM Safety</div>
+          <div class="kpi-sub">62/63 &ge; 90% &middot; Lung &minus;1.23 mm</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">&rho; = 0.868</div>
+          <div class="kpi-label">Analytical-vs-MC Calibration</div>
+          <div class="kpi-sub">99.4% within bound &middot; 6.24&times; denoising</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Abstract & System Architecture -->
+  <section id="overview">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-kicker">Abstract &amp; Architecture</span>
+        <h2>Bridging Deterministic CT Planning and Real-World 6-DoF EM Tracking</h2>
+        <p class="sec-desc">Why deterministic semantic-only planners fail under sharp-kernel CT noise and electromagnetic tracking lever-arm errors.</p>
+      </div>
+
+      <div class="abstract-box">
+        Automated 3D trajectory planning for CT-guided percutaneous lung biopsy typically relies on semantic organ segmentations and fixed safety margins. In clinical practice, however, two physical failure modes compromise safety: (i) unsegmented calcifications or contrast-enhanced micro-vessels missed by segmentation masks, coupled with 3D noise percolation when fixed Hounsfield Unit (HU &gt; 180) thresholds are applied to sharp-kernel or low-dose CT scans; and (ii) depth-amplified lateral needle deflection induced by 6-DoF electromagnetic (EM) tracking position and angular errors.
+        We introduce <strong>LungNav v4.2 (EM-UAP)</strong>, a physics-decoupled and EM uncertainty-aware multi-objective trajectory planning framework. First, a 2nd-order Laplacian MAD noise estimator selectively triggers lightweight physical-mm 3D Gaussian pre-filtering only on noisy scans (&sigma;<sub>noise</sub> &gt; 22 HU), followed by unbiased skeletal-muscle-anchored HU calibration and resolution-invariant 3D connected-component filtering (&ge; 8.0 mm<sup>3</sup>). Second, an analytical 6-DoF rigid-needle error propagation model enforces depth-adaptive Rayleigh chance constraints along the entire insertion corridor. Third, deterministic lexicographic sorting extracts the exact 3-objective Pareto front over EM collision risk, intrapulmonary trauma, and accessibility, selecting a balanced TOPSIS knee-point trajectory. Across all 63 cases of <strong>MSD Task06_Lung</strong>, EM-UAP v4.2 achieves <strong>100.0%</strong> nominal dual-safe pass rate, <strong>99.68 &plusmn; 2.23%</strong> standard L2 EM safety, and <strong>98.66 &plusmn; 4.92%</strong> degraded L3 EM safety while simultaneously shortening intrapulmonary traversal (p = 0.001) and improving pleural incidence angle (p &lt; 0.001).
+      </div>
+
+      <div class="fig-card">
+        <img src="assets/figures/Fig1_Framework_EM_UAP_v42.png" alt="EM-UAP v4.2 System Architecture" class="zoomable" />
+        <div class="fig-caption">
+          <strong>Figure 1. Overall architecture of LungNav v4.2 (EM-UAP).</strong> The closed-loop pipeline integrates (M1) Laplacian-triggered 3D noise pre-filtering and unbiased muscle-anchored dual-constraint extraction, (M2) analytical depth-adaptive Rayleigh 6-DoF EM chance constraints, and (M3) exact 3-objective Pareto front extraction with TOPSIS knee-point selection, audited via method-agnostic physical ground truth and 6-DoF Monte Carlo validation. <em>(Click any figure to enlarge.)</em>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method Modules -->
+  <section class="alt" id="method">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-kicker">Methodology</span>
+        <h2>Three Synergistic Physics-Informed Modules</h2>
+        <p class="sec-desc">Every component is mathematically transparent, deterministic, and independently validated via component-wise ablation.</p>
+      </div>
+
+      <div class="method-grid">
+        <!-- Module 1 -->
+        <div class="method-card">
+          <span class="m-badge m1-badge">MODULE 1 (M1)</span>
+          <h3>Physics-Decoupled Adaptive Dual-Constraint Extraction</h3>
+          <p>Decouples CT quantum noise suppression from scanner HU baseline drift so high-density plaques and vessels are preserved without triggering 3D noise percolation in chest-wall muscle.</p>
+          <div class="eq-box">
+            $$\tau_{\mathrm{adapt}} = \mathrm{clip}\!\left(\mu_{\mathrm{muscle}}^{\mathrm{den}} + 125,\; 165,\; 225\right)\,\mathrm{HU}$$
+          </div>
+          <ul class="method-list">
+            <li>Unclipped 2nd-order in-plane Laplacian MAD isolates pure quantum noise $\sigma_{\mathrm{noise}}$ from fat/muscle bimodality.</li>
+            <li>Physical 3D Gaussian filter ($\sigma_{\mathrm{mm}}\in[0.55,0.72]$ mm, cap $0.85$ vox) triggers strictly when $\sigma_{\mathrm{noise}} &gt; 22$ HU (<strong>6.24&times;</strong> noise drop on 43/63 sharp-kernel scans).</li>
+            <li>Resolution-invariant 3D connected-component volume floor ($V_{\min} = 8.0\,\mathrm{mm}^3$) prevents thin-slice micro-calcification misses.</li>
+          </ul>
+        </div>
+
+        <!-- Module 2 -->
+        <div class="method-card">
+          <span class="m-badge m2-badge">MODULE 2 (M2)</span>
+          <h3>Depth-Adaptive 6-DoF EM Rayleigh Chance Constraints</h3>
+          <p>Models how 3D entry positioning error ($\sigma_p = 1.2$ mm) and 2-DoF angular tracking error ($\sigma_\theta = 1.0^\circ$) expand laterally as insertion depth $s$ grows along a rigid 18G biopsy needle.</p>
+          <div class="eq-box">
+            $$\sigma_{\mathrm{1D}}(s) = \sqrt{\frac{\sigma_p^2}{3} + \frac{(s\cdot\sigma_\theta)^2}{2}}, \quad d_k(s) \ge r_n + z_k\sigma_{\mathrm{1D}}(s) + b_k$$
+          </div>
+          <ul class="method-list">
+            <li>Stays compact at shallow rib corridors ($s \approx 20$ mm &rarr; $2.83$ mm) while automatically expanding deep clearance near mediastinal vessels ($s \approx 95$ mm &rarr; $6.56$ mm).</li>
+            <li>Closed-form Rayleigh union collision bound $P_{\mathrm{union}}(\mathbf{p}_e)$ replaces expensive inner-loop Monte Carlo sampling.</li>
+            <li>Validated across 315 trajectories: <strong>Spearman $\rho = 0.868$</strong> ($p &lt; 10^{-96}$), with <strong>99.4%</strong> of empirical MC rates inside the conservative bound.</li>
+          </ul>
+        </div>
+
+        <!-- Module 3 -->
+        <div class="method-card">
+          <span class="m-badge m3-badge">MODULE 3 (M3)</span>
+          <h3>Exact 3-Objective Pareto Front &amp; TOPSIS Knee-Point</h3>
+          <p>Replaces brittle scalar weighted sums with deterministic lexicographic non-dominated sorting over the entire feasible skin entry space $\mathcal{F}$.</p>
+          <div class="eq-box">
+            $$\min_{\mathbf{p}_e \in \mathcal{F}} \Big( f_1(\text{EM Risk}),\; f_2(L_{\mathrm{lung}}+0.25\alpha_{\mathrm{pl}}),\; f_3(L_{\mathrm{tot}}+0.40\beta_{\mathrm{out}}) \Big)$$
+          </div>
+          <ul class="method-list">
+            <li>100% deterministic global exact Pareto front $\mathcal{P}^*$ (median 11, up to 65 non-dominated plans per case) with zero evolutionary randomness.</li>
+            <li>Weighted TOPSIS closeness selects the balanced knee-point ($w = [0.45, 0.30, 0.25]$) while letting clinicians steer toward emphysema-safe or ergonomic short-needle profiles.</li>
+            <li>Across 5 diverse weight profiles, L2 safety varies by only <strong>0.04 pp</strong> (99.63%&ndash;99.67%).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabbed Experimental Results & Publication Figures -->
+  <section id="results">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-kicker">Experimental Validation</span>
+        <h2>Comprehensive Benchmark, Ablation &amp; Cross-Protocol Results</h2>
+        <p class="sec-desc">All methods are evaluated on MSD Task06_Lung (N = 63) under an identical, method-agnostic physical ground-truth obstacle mask (180 HU, &ge; 8.0 mm&sup3;).</p>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="tab-bench">1. Main Benchmark (N=63)</button>
+        <button class="tab-btn" data-tab="tab-slicer">2. 3D Slicer Clinical Cases</button>
+        <button class="tab-btn" data-tab="tab-pareto">3. Pareto Frontiers</button>
+        <button class="tab-btn" data-tab="tab-stress">4. Cross-Protocol Stress</button>
+        <button class="tab-btn" data-tab="tab-ablation">5. Ablation &amp; Margin Rebuttal</button>
+      </div>
+
+      <!-- TAB 1: Main Benchmark -->
+      <div class="tab-panel active" id="tab-bench">
+        <div class="table-wrap">
+          <div class="table-title">Table 1. Quantitative Five-Method Trajectory Planning Benchmark on MSD Task06_Lung (N = 63)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Dual-Safe Pass</th>
+                <th>L2 EM Safe (%) [Min]</th>
+                <th>L2 &ge;95%</th>
+                <th>L3 EM Safe (%) [Min]</th>
+                <th>L3 &ge;90%</th>
+                <th>Vital Safe L2/L3</th>
+                <th>Lung Path (mm)</th>
+                <th>Total Path (mm)</th>
+                <th>Pleura (&deg;)</th>
+                <th>p vs. B5 (L2 / L3)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>B1: Shortest Path</td>
+                <td>36.51%</td>
+                <td>37.18 &plusmn; 45.11 [0.0]</td>
+                <td>25.4%</td>
+                <td>37.16 &plusmn; 43.25 [0.0]</td>
+                <td>25.4%</td>
+                <td>96.8 / 96.7%</td>
+                <td>23.34 &plusmn; 16.47</td>
+                <td>66.27 &plusmn; 18.20</td>
+                <td>26.41 &plusmn; 15.47</td>
+                <td>5.02e-10 / 2.72e-10</td>
+              </tr>
+              <tr>
+                <td>B2: Axial-Only</td>
+                <td>93.65%</td>
+                <td>87.19 &plusmn; 22.76 [0.0]</td>
+                <td>60.3%</td>
+                <td>81.63 &plusmn; 23.19 [0.0]</td>
+                <td>50.8%</td>
+                <td>100.0 / 100.0%</td>
+                <td>28.57 &plusmn; 17.48</td>
+                <td>77.72 &plusmn; 25.91</td>
+                <td>33.19 &plusmn; 16.74</td>
+                <td>1.08e-09 / 5.45e-11</td>
+              </tr>
+              <tr>
+                <td>B3: Lit-Semantic</td>
+                <td>98.41%</td>
+                <td>97.18 &plusmn; 13.77 [1.8]</td>
+                <td>93.7%</td>
+                <td>96.13 &plusmn; 13.95 [8.0]</td>
+                <td>93.7%</td>
+                <td>100.0 / 100.0%</td>
+                <td>24.83 &plusmn; 16.35</td>
+                <td>74.76 &plusmn; 21.71</td>
+                <td>26.28 &plusmn; 16.55</td>
+                <td>0.028 / 0.672</td>
+              </tr>
+              <tr>
+                <td>B4: Static-Dual (v3.2)</td>
+                <td>100.00%</td>
+                <td>98.23 &plusmn; 6.33 [54.5]</td>
+                <td>90.5%</td>
+                <td>95.87 &plusmn; 8.96 [45.8]</td>
+                <td>87.3%</td>
+                <td>100.0 / 100.0%</td>
+                <td>26.20 &plusmn; 16.52</td>
+                <td>75.86 &plusmn; 20.70</td>
+                <td>28.67 &plusmn; 15.91</td>
+                <td>&lt;0.001 / &lt;0.001</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>B5: EM-UAP (v4.2, Ours)</td>
+                <td>100.00%</td>
+                <td>99.68 &plusmn; 2.23 [82.2]</td>
+                <td>98.4%</td>
+                <td>98.66 &plusmn; 4.92 [61.2]</td>
+                <td>98.4%</td>
+                <td>100.0 / 100.0%</td>
+                <td>24.97 &plusmn; 17.44</td>
+                <td>73.95 &plusmn; 21.80</td>
+                <td>25.60 &plusmn; 17.18</td>
+                <td>&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-note">
+            Two-sided paired Wilcoxon signed-rank tests (400 6-DoF Monte Carlo trials/case). Compared with B4 (v3.2), B5 also significantly reduces intrapulmonary path length (&minus;1.23 mm, p = 0.001) and pleural incidence angle (&minus;3.08&deg;, p &lt; 0.001).
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <img src="assets/figures/Fig3_Benchmark_Calibration_MSD63.png" alt="Five-Method Benchmark and Calibration" class="zoomable" />
+          <div class="fig-caption">
+            <strong>Figure 3. Five-method EM safety benchmark and analytical risk calibration (N = 63).</strong> (a) Nominal Dual-Safe pass rate, L2 standard EM safety, and L3 degraded EM safety; (b) L3 tail-risk distribution showing 62/63 cases &ge; 90% for B5; (c) Analytical Rayleigh bound vs. empirical 6-DoF MC collision rate (Spearman &rho; = 0.868, p &lt; 10<sup>&minus;96</sup>, 99.4% within conservative bound); (d) Standardized depth-adaptive clearance index Z.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 3D Slicer Clinical Cases -->
+      <div class="tab-panel" id="tab-slicer">
+        <div class="fig-card" style="margin-bottom: 1.8rem;">
+          <img src="assets/figures/Fig2_Slicer_Showcase_Grid_Pro.png" alt="3D Slicer Multi-Case Clinical Visualization" class="zoomable" />
+          <div class="fig-caption">
+            <strong>Figure 2. 3D Slicer anatomical overlay and along-needle orthogonal MPR comparison on representative narrow-corridor high-noise cases.</strong> Semi-transparent ribs (0.52 opacity) expose multi-method trajectories (Magenta: B3, Orange: B4 v3.2, Emerald: B5 EM-UAP v4.2) targeting the tumor (Yellow) while avoiding pulmonary vessels (Blue) and mediastinum (Red). Across <code>lung_033</code>, <code>lung_041</code>, and <code>lung_092</code>, B5 delivers <strong>+22.3 to +25.3 pp</strong> L3 safety gains while shortening lung traversal by up to <strong>&minus;17.2 mm</strong>.
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-title">Table 2. Eight Most Challenging Narrow-Corridor Cases (Ranked by B4 L3 EM Safety)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>&sigma;<sub>raw</sub> (HU)</th>
+                <th>&tau;<sub>adapt</sub> (HU)</th>
+                <th>B5 Tier</th>
+                <th>L2 Safe (%) B3 / B4 / B5</th>
+                <th>L3 Safe (%) B3 / B4 / B5</th>
+                <th>&Delta;L3 Gain (B5 vs. B4)</th>
+                <th>Lung Path (mm) B4 &rarr; B5</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>lung_069</code></td><td>60.5</td><td>178.8</td><td>Fallback</td><td>74.2 / 54.5 / <strong>82.2</strong></td><td>60.2 / 45.8 / <strong>61.2</strong></td><td class="gain-pos">+15.50 pp</td><td>78.74 &rarr; 85.93</td></tr>
+              <tr><td><code>lung_092</code></td><td>46.6</td><td>169.1</td><td>Tier1 Strict</td><td>93.8 / 92.2 / <strong>100.0</strong></td><td>84.2 / 72.8 / <strong>98.0</strong></td><td class="gain-pos">+25.25 pp</td><td>48.57 &rarr; 69.28</td></tr>
+              <tr><td><code>lung_041</code></td><td>67.8</td><td>188.1</td><td>Tier1 Strict</td><td>100.0 / 92.0 / <strong>100.0</strong></td><td>100.0 / 75.8 / <strong>100.0</strong></td><td class="gain-pos">+24.25 pp</td><td>26.80 &rarr; 18.15</td></tr>
+              <tr><td><code>lung_033</code></td><td>58.7</td><td>181.0</td><td>Tier1 Strict</td><td>1.8 / 82.5 / <strong>100.0</strong></td><td>8.0 / 76.5 / <strong>98.8</strong></td><td class="gain-pos">+22.25 pp</td><td>41.25 &rarr; 24.07</td></tr>
+              <tr><td><code>lung_078</code></td><td>61.1</td><td>184.5</td><td>Tier1 Strict</td><td>100.0 / 91.0 / <strong>100.0</strong></td><td>100.0 / 81.8 / <strong>100.0</strong></td><td class="gain-pos">+18.25 pp</td><td>33.74 &rarr; 21.76</td></tr>
+              <tr><td><code>lung_009</code></td><td>16.3</td><td>175.0</td><td>Tier2 Moderate</td><td>99.8 / 95.5 / <strong>99.8</strong></td><td>94.0 / 84.0 / <strong>93.5</strong></td><td class="gain-pos">+9.50 pp</td><td>38.17 &rarr; 52.82</td></tr>
+              <tr><td><code>lung_065</code></td><td>20.6</td><td>174.0</td><td>Tier1 Strict</td><td>99.0 / 92.5 / <strong>100.0</strong></td><td>96.0 / 86.5 / <strong>99.2</strong></td><td class="gain-pos">+12.75 pp</td><td>27.04 &rarr; 21.46</td></tr>
+              <tr><td><code>lung_015</code></td><td>12.1</td><td>177.0</td><td>Tier1 Strict</td><td>100.0 / 96.0 / <strong>100.0</strong></td><td>98.8 / 88.2 / <strong>99.0</strong></td><td class="gain-pos">+10.75 pp</td><td>24.73 &rarr; 27.58</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: Pareto Frontiers -->
+      <div class="tab-panel" id="tab-pareto">
+        <div class="fig-card">
+          <img src="assets/figures/Fig4_Pareto_Frontiers_Combined.png" alt="Representative 3-Objective Pareto Frontiers" class="zoomable" />
+          <div class="fig-caption">
+            <strong>Figure 4. Exact 3-objective Pareto fronts and TOPSIS knee-point selection across three distinct anatomical geometries.</strong> (a) <code>lung_006</code>: deep central lesion with rich non-dominated trade-off surface (|P*| = 65); (b) <code>lung_003</code>: sharp-kernel high-noise CT (&sigma; = 46.6 HU, |P*| = 19, L2 = 100.0%); (c) <code>lung_086</code>: posterior rib-shielded target (&sigma; = 52.7 HU, |P*| = 25, L2 = 100.0%). Color encodes accessibility/deflection index f<sub>3</sub>; the red star marks the TOPSIS balanced knee-point (B5).
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Physics Diagnostics & Cross-Protocol Stress Test -->
+      <div class="tab-panel" id="tab-stress">
+        <div class="table-wrap">
+          <div class="table-title">Table 4. Cross-Protocol Low-Dose Noise &amp; HU Calibration-Drift Stress Test (N = 20 Stratified Cases &times; 5 Protocols)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Protocol Condition</th>
+                <th>&sigma;<sub>noise</sub> (HU)</th>
+                <th>&mu;<sub>muscle</sub> (HU)</th>
+                <th>&tau;<sub>adapt</sub> (HU)</th>
+                <th>B4 L2 Safe (%) [Min]</th>
+                <th>B5 L2 Safe N=20 / N=19* [Min<sub>19</sub>]</th>
+                <th>B4 Lung (mm)</th>
+                <th>B5 Lung (mm)</th>
+                <th>p (Lung)</th>
+                <th>Total B4 &rarr; B5</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>C0: Original CT</td><td>45.1</td><td>50.3</td><td>175.3</td>
+                <td>99.63 &plusmn; 0.77 [97.0]</td><td>99.93 / <strong>99.93</strong> [99.0]</td>
+                <td>28.64 &plusmn; 18.82</td><td><strong>26.48 &plusmn; 17.54</strong></td><td>0.071</td><td>75.0 &rarr; 73.3</td>
+              </tr>
+              <tr>
+                <td>C1: Low-Dose (&sigma;=35 HU)</td><td>60.7</td><td>49.2</td><td>174.2</td>
+                <td>99.38 &plusmn; 1.28 [95.0]</td><td>96.12 / <strong>99.95</strong> [99.7]</td>
+                <td>28.68 &plusmn; 18.28</td><td><strong>26.53 &plusmn; 17.54</strong></td><td>0.050</td><td>75.4 &rarr; 73.3</td>
+              </tr>
+              <tr>
+                <td>C2: Ultra-Low (&sigma;=55 HU)</td><td>75.8</td><td>49.8</td><td>174.8</td>
+                <td>98.98 &plusmn; 3.64 [83.7]</td><td>95.90 / <strong>99.93</strong> [99.3]</td>
+                <td>28.67 &plusmn; 18.14</td><td><strong>26.53 &plusmn; 17.54</strong></td><td><strong>0.009</strong></td><td>76.5 &rarr; 73.3</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>C3: HU Drift (+30 HU)</td><td>45.1</td><td>71.2</td><td>196.2</td>
+                <td>98.28 &plusmn; 4.43 [83.0]</td><td>99.97 / 99.97 [99.7]</td>
+                <td>35.08 &plusmn; 22.69</td><td>26.57 &plusmn; 17.55</td><td>0.003</td><td>84.4 &rarr; 73.2</td>
+              </tr>
+              <tr>
+                <td>C4: Low-Dose + Drift (40, +25)</td><td>64.2</td><td>67.2</td><td>192.2</td>
+                <td>98.08 &plusmn; 3.13 [90.0]</td><td>95.93 / <strong>99.95</strong> [99.3]</td>
+                <td>31.72 &plusmn; 22.42</td><td><strong>26.53 &plusmn; 17.54</strong></td><td><strong>0.011</strong></td><td>80.5 &rarr; 73.3</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-note">
+            *N = 19 excludes the single ultra-thin-slice boundary case <code>lung_080</code> (v<sub>vox</sub> = 0.238 mm&sup3;, min_voxels_adapt = 34), where artificial Gaussian smoothing under C1/C2/C4 eroded a micro-calcification near the 34-voxel cutoff. Across all other 19/20 cases, B5 kept 99.93&ndash;99.97% L2 safety (Min &ge; 99.0%) and invariant lung length (26.48&ndash;26.57 mm).
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <img src="assets/figures/Fig5_Physics_Adaptive_Stress_v42.png" alt="Physics Diagnostics and Cross-Protocol Stress Test" class="zoomable" />
+          <div class="fig-caption">
+            <strong>Figure 5. Physics-decoupled noise suppression diagnostics (N = 63) and cross-protocol stress test (N = 20 &times; 5).</strong> (a) Noise-triggered 3D pre-filtering reduces sharp-kernel noise by 6.24&times; (57.5 &rarr; 9.2 HU) with 0/63 ceiling saturation; (b) L2 EM safety across C0&ndash;C4; (c) Intrapulmonary trajectory stability where B4 inflates by +6.44 mm under +30 HU drift (p = 0.003); (d) Noise-vs-drift decoupled calibration trace proving &tau;<sub>adapt</sub> stays flat under pure noise (C0&ndash;C2) and tracks real calibration shifts (C3&ndash;C4).
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Ablation & Uniform-Margin Rebuttal -->
+      <div class="tab-panel" id="tab-ablation">
+        <div class="table-wrap">
+          <div class="table-title">Table 5. Component-Wise Ablation (M1, M2, M3) &amp; Uniform Conservative Margin Rebuttal (N = 63)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Method / Ablation Variant</th>
+                <th>Tier-1</th>
+                <th>L2 Safe (%) [Min]</th>
+                <th>L3 Safe (%) [Min]</th>
+                <th>L3 &ge;90%</th>
+                <th>Lung (mm)</th>
+                <th>Total (mm)</th>
+                <th>Pleura (&deg;)</th>
+                <th>Out-of-Plane (&deg;)</th>
+                <th>p vs. B5 (L3 / Total)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>B4: Static-Dual Baseline (v3.2)</td><td>88.9%</td><td>98.27 &plusmn; 6.12 [57.0]</td><td>95.65 &plusmn; 9.42 [41.0]</td><td>85.7%</td><td>26.20 &plusmn; 16.52</td><td>75.86 &plusmn; 20.70</td><td>28.67 &plusmn; 15.91</td><td>15.64 &plusmn; 12.77</td><td>&lt;0.001 / 0.075</td>
+              </tr>
+              <tr>
+                <td>A1: +Adaptive HU (M1 Only)</td><td>92.1%</td><td>98.60 &plusmn; 7.03 [45.5]</td><td>96.83 &plusmn; 9.80 [31.2]</td><td>88.9%</td><td>25.41 &plusmn; 16.18</td><td>73.33 &plusmn; 19.21</td><td>27.12 &plusmn; 16.91</td><td>13.22 &plusmn; 11.43</td><td>0.200 / 0.952</td>
+              </tr>
+              <tr>
+                <td>A2: +Depth-Adaptive EM (M2 Only)</td><td>77.8%</td><td>99.26 &plusmn; 3.24 [80.8]</td><td>97.47 &plusmn; 7.02 [58.5]</td><td>96.8%</td><td>27.44 &plusmn; 18.15</td><td>79.49 &plusmn; 22.39</td><td>30.87 &plusmn; 16.65</td><td>17.62 &plusmn; 12.90</td><td>0.046 / 9.39e-06</td>
+              </tr>
+              <tr>
+                <td>A3: +M1+M2 (Linear Scalar, No Pareto)</td><td>90.5%</td><td>99.68 &plusmn; 2.52 [80.0]</td><td>98.93 &plusmn; 4.85 [61.8]</td><td>98.4%</td><td>25.23 &plusmn; 17.31</td><td>74.65 &plusmn; 22.22</td><td>25.37 &plusmn; 18.05</td><td>13.52 &plusmn; 11.34</td><td>0.008 / 0.031</td>
+              </tr>
+              <tr>
+                <td>B4-U: Uniform Margin (6.5/4.0 mm) + M1+M3</td><td>88.9%</td><td>99.67 &plusmn; 2.58 [79.5]</td><td>98.88 &plusmn; 4.59 [64.0]</td><td>98.4%</td><td>25.57 &plusmn; 16.02</td><td>76.32 &plusmn; 22.47</td><td>26.89 &plusmn; 16.95</td><td>15.67 &plusmn; 12.95</td><td>0.009 / 2.09e-05</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>B5: Full EM-UAP v4.2 (M1+M2+M3, Ours)</td><td>90.5%</td><td>99.66 &plusmn; 2.52 [80.0]</td><td>98.67 &plusmn; 4.85 [61.8]</td><td>98.4%</td><td>24.97 &plusmn; 17.44</td><td>73.95 &plusmn; 21.80</td><td>25.60 &plusmn; 17.18</td><td>12.85 &plusmn; 11.03</td><td>&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-note">
+            <strong>Key insight:</strong> Applying M2 without M1 (A2) chokes Tier-1 feasibility (77.8%) due to unsmoothed sharp-kernel percolation; coupling M1+M2+M3 (B5) outperforms uniform conservative expansion (B4-U, 6.5/4.0 mm) with significantly shorter total needle length (&minus;2.37 mm, p = 2.09e-5) and smaller out-of-plane angle (&minus;2.82&deg;, p = 0.002) at equivalent L2 safety (99.66% vs. 99.67%, p = 0.589).
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <img src="assets/figures/Fig6_Ablation_Margin_Sensitivity_Pro.png" alt="Ablation, Uniform Margin Rebuttal, and Weight Sensitivity" class="zoomable" />
+          <div class="fig-caption">
+            <strong>Figure 6. Component-wise ablation, uniform conservative margin rebuttal, and TOPSIS weight sensitivity (N = 63).</strong> (a) Synergy of M1, M2, and M3 across L2/L3 safety and lung traversal; (b) Depth-adaptive EM-UAP (B5) vs. Uniform Conservative Margin (B4-U); (c) Stability and steerable clinical trade-offs across five TOPSIS preference profiles (W0&ndash;W4).
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Clinical Lab -->
+  <section class="alt" id="interactive">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-kicker">Interactive Clinical Lab</span>
+        <h2>Explore the Depth-Adaptive EM Model &amp; Full 63-Case Cohort</h2>
+        <p class="sec-desc">Test the live Rayleigh safety envelope, switch TOPSIS clinical preference profiles, and inspect all 63 MSD Task06_Lung trajectories.</p>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left: Live 6-DoF EM Safety Envelope Simulator -->
+        <div class="panel-card">
+          <h3>Live 6-DoF EM Depth-Adaptive Clearance Simulator</h3>
+          <p class="panel-sub">Compare B5 depth-adaptive Tier-1 clearance against static B4 (2.0 mm) and uniform conservative B4-U (4.0 mm).</p>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Entry Position RMS Error (&sigma;<sub>p</sub>)</span><span class="slider-val" id="valSigP">1.20 mm</span></div>
+            <input type="range" id="inSigP" min="0.4" max="2.2" step="0.1" value="1.2" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Angular Tracking RMS Error (&sigma;<sub>&theta;</sub>)</span><span class="slider-val" id="valSigDeg">1.00&deg;</span></div>
+            <input type="range" id="inSigDeg" min="0.4" max="2.0" step="0.1" value="1.0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Query Puncture Depth (s)</span><span class="slider-val" id="valDepth">75 mm</span></div>
+            <input type="range" id="inDepth" min="0" max="140" step="1" value="75" />
+          </div>
+
+          <canvas id="emCanvas" width="540" height="270"></canvas>
+
+          <div class="sim-readout">
+            <div class="readout-pill">
+              <div class="rv" id="outSig1D">1.16 mm</div>
+              <div class="rl">1D Lateral &sigma;<sub>1D</sub>(s)</div>
+            </div>
+            <div class="readout-pill">
+              <div class="rv" id="outReqStd" style="color:var(--primary);">3.74 mm</div>
+              <div class="rl">B5 Tier-1 Bone/Ves</div>
+            </div>
+            <div class="readout-pill">
+              <div class="rv" id="outReqVit" style="color:var(--accent);">5.99 mm</div>
+              <div class="rl">B5 Tier-1 Vital</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: TOPSIS Clinical Preference Switcher -->
+        <div class="panel-card">
+          <h3>TOPSIS Clinical Preference Profile Switcher (N = 63)</h3>
+          <p class="panel-sub">Switch clinician weights on the exact Pareto front P* to inspect real cohort-level trade-offs.</p>
+
+          <div class="weight-pills" id="weightPills">
+            <button class="w-btn active" data-w="W0">W0: Balanced (0.45, 0.30, 0.25)</button>
+            <button class="w-btn" data-w="W1">W1: Safety-First (0.70, 0.15, 0.15)</button>
+            <button class="w-btn" data-w="W2">W2: Trauma-Min (0.25, 0.55, 0.20)</button>
+            <button class="w-btn" data-w="W3">W3: Access-Short (0.25, 0.20, 0.55)</button>
+            <button class="w-btn" data-w="W4">W4: Equal (0.33, 0.33, 0.33)</button>
+          </div>
+
+          <div id="wNote" style="font-size:0.84rem;color:#334155;background:var(--primary-soft);border:1px solid #99f6e4;border-radius:9px;padding:0.7rem 0.9rem;margin-bottom:1.05rem;">
+            <strong>Default B5 Balance:</strong> Optimal compromise across EM collision risk, intrapulmonary trauma, and ergonomics (0/63 changed from baseline B5).
+          </div>
+
+          <div class="w-metrics">
+            <div class="wm-box">
+              <div class="wm-k">L2 Standard EM Safe</div>
+              <div class="wm-v" id="wmL2">99.66%</div>
+              <div class="wm-bar-bg"><div class="wm-bar" id="barL2" style="width:99.66%;"></div></div>
+            </div>
+            <div class="wm-box">
+              <div class="wm-k">L3 Degraded EM Safe</div>
+              <div class="wm-v" id="wmL3">98.67%</div>
+              <div class="wm-bar-bg"><div class="wm-bar" id="barL3" style="width:98.67%;"></div></div>
+            </div>
+            <div class="wm-box">
+              <div class="wm-k">Changed Cases vs. W0</div>
+              <div class="wm-v" id="wmChg">0 / 63</div>
+              <div class="wm-bar-bg"><div class="wm-bar" id="barChg" style="width:0%;background:#2563eb;"></div></div>
+            </div>
+            <div class="wm-box">
+              <div class="wm-k">Intrapulmonary Path</div>
+              <div class="wm-v" id="wmLung">24.97 mm</div>
+              <div class="wm-bar-bg"><div class="wm-bar" id="barLung" style="width:65%;background:#d97706;"></div></div>
+            </div>
+            <div class="wm-box">
+              <div class="wm-k">Total Needle Path</div>
+              <div class="wm-v" id="wmTot">73.95 mm</div>
+              <div class="wm-bar-bg"><div class="wm-bar" id="barTot" style="width:70%;background:#0284c7;"></div></div>
+            </div>
+            <div class="wm-box">
+              <div class="wm-k">Pleura / Out-of-Plane</div>
+              <div class="wm-v" id="wmAng">25.6&deg; / 12.9&deg;</div>
+              <div class="wm-bar-bg"><div class="wm-bar" id="barAng" style="width:55%;background:#7c3aed;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Searchable 63-Case Cohort Explorer -->
+      <div class="panel-card">
+        <h3>MSD Task06_Lung All-63-Cases Interactive Benchmark Explorer</h3>
+        <p class="panel-sub">Filter by CT quantum noise stratum or hardest cases to inspect per-patient B3 vs. B4 vs. B5 results from <code>detail_v42_MSD_63.csv</code>.</p>
+
+        <div class="explorer-controls">
+          <div class="filter-chips" id="caseChips">
+            <button class="chip active" data-filter="hard8">Top 8 Hardest</button>
+            <button class="chip" data-filter="all">All 63 Cases</button>
+            <button class="chip" data-filter="high">High-Noise Sharp (&sigma; &gt; 22, N=43)</button>
+            <button class="chip" data-filter="low">Low-Noise Smooth (&sigma; &le; 22, N=20)</button>
+          </div>
+          <div class="search-box">
+            <input type="text" id="caseSearch" placeholder="Search e.g. lung_033..." />
+            <select id="caseSort">
+              <option value="dl3_desc">Sort: &Delta;L3 Gain (High &rarr; Low)</option>
+              <option value="b4_l3_asc">Sort: B4 L3 Safe (Hardest First)</option>
+              <option value="sig_desc">Sort: Noise &sigma;_raw (High &rarr; Low)</option>
+              <option value="id_asc">Sort: Case ID (A &rarr; Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="explorer-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>&sigma;<sub>raw</sub> &rarr; &sigma;<sub>post</sub> (HU)</th>
+                <th>&tau;<sub>adapt</sub> (HU)</th>
+                <th>B5 Tier</th>
+                <th>|P*|</th>
+                <th>L2: B3 / B4 / B5 (%)</th>
+                <th>L3: B3 / B4 / B5 (%)</th>
+                <th>&Delta;L3 (B5&minus;B4)</th>
+                <th>Lung B4 &rarr; B5 (mm)</th>
+              </tr>
+            </thead>
+            <tbody id="caseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reproducibility & BibTeX -->
+  <section id="reproduce">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-kicker">Open-Source Reproducibility</span>
+        <h2>Quick Start &amp; Citation</h2>
+        <p class="sec-desc">Run the 5-second synthetic 3D thoracic phantom verification without downloading external CT datasets, or reproduce the full MSD-63 benchmark.</p>
+      </div>
+
+      <div class="code-card">
+        <button class="copy-btn" data-copy="code-install">Copy</button>
+        <pre id="code-install">git clone https://github.com/hanbaoyang1-ship-it/LungNav-EM-UAP.git
+cd LungNav-EM-UAP
+conda create -n lung_nav python=3.10 -y &amp;&amp; conda activate lung_nav
+pip install -r requirements.txt
+
+# 1) 5-second synthetic 3D phantom end-to-end self-check (no external data needed)
+python tests/test_v4_pipeline_synthetic.py
+python tests/test_ablation_synthetic.py
+
+# 2) Reproduce full 63-case MSD Task06_Lung benchmark, stress test, and ablation
+python scripts/run_benchmark_cohort.py --images_dir ./data/Task06_Lung/imagesTr --labels_dir ./data/Task06_Lung/labelsTr --seg_root ./data/seg_masks
+python scripts/run_cross_protocol_stress.py --max_cases 20
+python scripts/run_ablation_and_sensitivity.py --cohort_tag MSD_63</pre>
+      </div>
+
+      <div id="citation" style="margin-top:2rem;">
+        <h3 style="margin:0 0 0.7rem 0;font-size:1.1rem;font-weight:700;">BibTeX Citation</h3>
+        <div class="code-card">
+          <button class="copy-btn" data-copy="code-bib">Copy BibTeX</button>
+          <pre id="code-bib">@software{han2026lungnav_em_uap,
+  title   = {LungNav v4.2 (EM-UAP): Physics-Decoupled and Electromagnetic Uncertainty-Aware Multi-Objective 3D Trajectory Planning for Percutaneous Lung Biopsy},
+  author  = {Han, Baoyang},
+  year    = {2026},
+  version = {4.2.0},
+  url     = {https://github.com/hanbaoyang1-ship-it/LungNav-EM-UAP}
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p style="margin:0 0 0.4rem 0;">
+        <strong>LungNav v4.2 (EM-UAP)</strong> &middot; Released under the <a href="https://github.com/hanbaoyang1-ship-it/LungNav-EM-UAP/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.
+      </p>
+      <p style="margin:0;font-size:0.8rem;color:#64748b;">
+        All patient CT scans are sourced from the public <a href="http://medicaldecathlon.com/" target="_blank" rel="noopener">Medical Segmentation Decathlon (MSD Task06_Lung)</a> dataset; no raw patient imaging volumes are redistributed.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Click-to-Zoom Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Enlarged figure preview" />
+  </div>
+
+  <script>
+    // ---------- 1. Tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ---------- 2. Lightbox ----------
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    document.querySelectorAll('img.zoomable').forEach(img => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lb.classList.add('open');
+      });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') lb.classList.remove('open');
+    });
+
+    // ---------- 3. Copy buttons ----------
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = document.getElementById(btn.dataset.copy).innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = btn.innerText;
+          btn.innerText = 'Copied!';
+          setTimeout(() => { btn.innerText = orig; }, 1600);
+        });
+      });
+    });
+
+    // ---------- 4. Live 6-DoF EM Depth-Adaptive Envelope Canvas ----------
+    const inSigP = document.getElementById('inSigP');
+    const inSigDeg = document.getElementById('inSigDeg');
+    const inDepth = document.getElementById('inDepth');
+    const canvas = document.getElementById('emCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function sigma1D(s, sp, sd) {
+      const rad = sd * Math.PI / 180.0;
+      return Math.sqrt((sp * sp) / 3.0 + 0.5 * Math.pow(s * rad, 2));
+    }
+
+    function drawEMChart() {
+      const sp = parseFloat(inSigP.value);
+      const sd = parseFloat(inSigDeg.value);
+      const qDepth = parseFloat(inDepth.value);
+
+      document.getElementById('valSigP').textContent = sp.toFixed(2) + ' mm';
+      document.getElementById('valSigDeg').textContent = sd.toFixed(2) + '°';
+      document.getElementById('valDepth').textContent = qDepth.toFixed(0) + ' mm';
+
+      const s1d = sigma1D(qDepth, sp, sd);
+      const rNeedle = 0.75;
+      const reqStd = rNeedle + 2.15 * s1d + 0.5;
+      const reqVit = rNeedle + 2.80 * s1d + 2.0;
+
+      document.getElementById('outSig1D').textContent = s1d.toFixed(2) + ' mm';
+      document.getElementById('outReqStd').textContent = reqStd.toFixed(2) + ' mm';
+      document.getElementById('outReqVit').textContent = reqVit.toFixed(2) + ' mm';
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(rect.width, 320);
+      const H = 270;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.clearRect(0, 0, W, H);
+      const pad = { l: 48, r: 18, t: 22, b: 36 };
+      const pw = W - pad.l - pad.r;
+      const ph = H - pad.t - pad.b;
+      const maxS = 140;
+      const maxY = 10.5;
+
+      const xOf = s => pad.l + (s / maxS) * pw;
+      const yOf = y => pad.t + ph - (Math.min(y, maxY) / maxY) * ph;
+
+      // Grid lines
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillStyle = '#64748b';
+      for (let y = 0; y <= 10; y += 2) {
+        const py = yOf(y);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+        ctx.textAlign = 'right';
+        ctx.fillText(y + ' mm', pad.l - 6, py + 4);
+      }
+      for (let s = 0; s <= 140; s += 20) {
+        const px = xOf(s);
+        ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, H - pad.b); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillText(s + '', px, H - pad.b + 15);
+      }
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Puncture Depth s (mm)', pad.l + pw / 2, H - 5);
+
+      // B4 Static (2.0 mm) & B4-U Uniform (4.0 mm) reference dashed lines
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(2.0)); ctx.lineTo(xOf(maxS), yOf(2.0)); ctx.stroke();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(4.0)); ctx.lineTo(xOf(maxS), yOf(4.0)); ctx.stroke();
+      ctx.restore();
+
+      // B5 Tier-1 Vital Curve
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let s = 0; s <= maxS; s += 2) {
+        const y = rNeedle + 2.80 * sigma1D(s, sp, sd) + 2.0;
+        if (s === 0) ctx.moveTo(xOf(s), yOf(y)); else ctx.lineTo(xOf(s), yOf(y));
+      }
+      ctx.stroke();
+
+      // B5 Tier-1 Standard (Bone/Vessel/HU) Curve
+      ctx.strokeStyle = '#0f766e';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let s = 0; s <= maxS; s += 2) {
+        const y = rNeedle + 2.15 * sigma1D(s, sp, sd) + 0.5;
+        if (s === 0) ctx.moveTo(xOf(s), yOf(y)); else ctx.lineTo(xOf(s), yOf(y));
+      }
+      ctx.stroke();
+
+      // Query depth vertical marker & dots
+      const qx = xOf(qDepth);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(qx, pad.t); ctx.lineTo(qx, H - pad.b); ctx.stroke();
+
+      [[reqStd, '#0f766e'], [reqVit, '#2563eb']].forEach(([val, col]) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(qx, yOf(val), 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke();
+      });
+
+      // Compact Legend
+      const lx = pad.l + 8, ly = pad.t + 10;
+      const items = [
+        ['#2563eb', 'B5 Tier-1 Vital', false],
+        ['#0f766e', 'B5 Tier-1 Bone/Ves', false],
+        ['#d97706', 'B4-U Uniform (4 mm)', true],
+        ['#94a3b8', 'B4 Static (2 mm)', true],
+      ];
+      ctx.font = '600 10.5px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      items.forEach(([col, txt, dash], i) => {
+        const yy = ly + i * 15;
+        ctx.save();
+        if (dash) ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(lx, yy); ctx.lineTo(lx + 16, yy); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#334155';
+        ctx.fillText(txt, lx + 21, yy + 3.5);
+      });
+    }
+
+    [inSigP, inSigDeg, inDepth].forEach(el => el.addEventListener('input', drawEMChart));
+    window.addEventListener('resize', drawEMChart);
+    drawEMChart();
+
+    // ---------- 5. TOPSIS Clinical Preference Switcher ----------
+    const WEIGHT_DATA = {
+      W0: { l2: 99.66, l3: 98.67, chg: 0,  lung: 24.97, tot: 73.95, pl: 25.60, op: 12.85,
+            note: '<strong>Default B5 Balance (0.45, 0.30, 0.25):</strong> Balanced knee-point combining 99.66% L2 safety with low intrapulmonary trauma (24.97 mm) and compact ergonomics.' },
+      W1: { l2: 99.67, l3: 98.81, chg: 22, lung: 25.40, tot: 74.38, pl: 26.59, op: 14.08,
+            note: '<strong>Safety-First Profile (0.70, 0.15, 0.15):</strong> Pushes L3 degraded EM safety up to 98.81% (+0.14 pp) across 22 adjusted cases for high-risk vessels.' },
+      W2: { l2: 99.63, l3: 98.41, chg: 25, lung: 24.33, tot: 74.64, pl: 23.58, op: 13.99,
+            note: '<strong>Trauma-Min Profile (0.25, 0.55, 0.20):</strong> Ideal for emphysema / pneumothorax-prone patients — significantly cuts lung path to 24.33 mm (p = 3.64e-4) and pleural angle to 23.58°.' },
+      W3: { l2: 99.65, l3: 98.65, chg: 31, lung: 25.87, tot: 72.97, pl: 27.20, op: 11.12,
+            note: '<strong>Access-Short Profile (0.25, 0.20, 0.55):</strong> Significantly shortens total needle path to 72.97 mm (p = 1.00e-4) and reduces out-of-plane angle to 11.12° (p = 5.71e-4).' },
+      W4: { l2: 99.66, l3: 98.58, chg: 10, lung: 25.03, tot: 73.72, pl: 25.84, op: 12.59,
+            note: '<strong>Equal Weights (0.33, 0.33, 0.33):</strong> Nearly identical to W0 (only 10/63 trajectories shift slightly), confirming low hyperparameter sensitivity.' }
+    };
+
+    document.querySelectorAll('.w-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.w-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const d = WEIGHT_DATA[btn.dataset.w];
+        document.getElementById('wNote').innerHTML = d.note;
+        document.getElementById('wmL2').textContent = d.l2.toFixed(2) + '%';
+        document.getElementById('barL2').style.width = d.l2 + '%';
+        document.getElementById('wmL3').textContent = d.l3.toFixed(2) + '%';
+        document.getElementById('barL3').style.width = d.l3 + '%';
+        document.getElementById('wmChg').textContent = d.chg + ' / 63';
+        document.getElementById('barChg').style.width = (d.chg / 63 * 100).toFixed(1) + '%';
+        document.getElementById('wmLung').textContent = d.lung.toFixed(2) + ' mm';
+        document.getElementById('barLung').style.width = Math.min(100, d.lung / 35 * 100).toFixed(1) + '%';
+        document.getElementById('wmTot').textContent = d.tot.toFixed(2) + ' mm';
+        document.getElementById('barTot').style.width = Math.min(100, d.tot / 95 * 100).toFixed(1) + '%';
+        document.getElementById('wmAng').textContent = d.pl.toFixed(1) + '° / ' + d.op.toFixed(1) + '°';
+        document.getElementById('barAng').style.width = Math.min(100, d.pl / 45 * 100).toFixed(1) + '%';
+      });
+    });
+
+    // ---------- 6. All-63-Cases Benchmark Explorer ----------
+    const CASES_DATA = [{"id":"lung_001","vol":1.31,"sig_raw":17.6,"sig_post":17.6,"tau":184.0,"tier":"Tier1_Strict","pf":1,"b3_l2":100.0,"b4_l2":99.8,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":92.5,"b5_l3":99.2,"b4_lung":39.6,"b5_lung":20.8,"b5_tot":90.6},{"id":"lung_003","vol":1.45,"sig_raw":46.6,"sig_post":11.2,"tau":167.6,"tier":"Tier1_Strict","pf":19,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":99.8,"b4_l3":99.8,"b5_l3":99.0,"b4_lung":18.5,"b5_lung":16.8,"b5_tot":77.3},{"id":"lung_004","vol":1.32,"sig_raw":64.2,"sig_post":8.6,"tau":168.3,"tier":"Tier1_Strict","pf":11,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":99.0,"b4_l3":99.5,"b5_l3":99.8,"b4_lung":0.0,"b5_lung":0.0,"b5_tot":63.2},{"id":"lung_005","vol":7.12,"sig_raw":21.2,"sig_post":21.2,"tau":175.0,"tier":"Tier1_Strict","pf":5,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.8,"b4_lung":33.7,"b5_lung":33.7,"b5_tot":64.1},{"id":"lung_006","vol":4.2,"sig_raw":9.1,"sig_post":9.1,"tau":165.0,"tier":"Tier3_Relaxed","pf":65,"b3_l2":100.0,"b4_l2":99.5,"b5_l2":99.5,"b3_l3":99.5,"b4_l3":95.8,"b5_l3":98.0,"b4_lung":23.6,"b5_lung":22.7,"b5_tot":118.4},{"id":"lung_009","vol":89.48,"sig_raw":16.3,"sig_post":16.3,"tau":175.0,"tier":"Tier2_Moderate","pf":9,"b3_l2":99.8,"b4_l2":95.5,"b5_l2":99.8,"b3_l3":94.0,"b4_l3":84.0,"b5_l3":93.5,"b4_lung":38.2,"b5_lung":52.8,"b5_tot":123.1},{"id":"lung_010","vol":12.19,"sig_raw":35.1,"sig_post":5.0,"tau":189.3,"tier":"Tier1_Strict","pf":21,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":11.0,"b5_lung":10.1,"b5_tot":48.3},{"id":"lung_014","vol":31.13,"sig_raw":13.9,"sig_post":13.9,"tau":179.0,"tier":"Tier1_Strict","pf":6,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":8.2,"b5_lung":9.5,"b5_tot":55.8},{"id":"lung_015","vol":1.12,"sig_raw":12.1,"sig_post":12.1,"tau":177.0,"tier":"Tier1_Strict","pf":3,"b3_l2":100.0,"b4_l2":96.0,"b5_l2":100.0,"b3_l3":98.8,"b4_l3":88.2,"b5_l3":99.0,"b4_lung":24.7,"b5_lung":27.6,"b5_tot":90.7},{"id":"lung_016","vol":5.12,"sig_raw":58.7,"sig_post":6.1,"tau":166.6,"tier":"Tier1_Strict","pf":21,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":22.5,"b5_lung":21.9,"b5_tot":72.9},{"id":"lung_018","vol":8.53,"sig_raw":18.8,"sig_post":18.8,"tau":172.0,"tier":"Tier1_Strict","pf":10,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":99.8,"b4_l3":100.0,"b5_l3":99.2,"b4_lung":19.0,"b5_lung":18.7,"b5_tot":71.2},{"id":"lung_020","vol":2.8,"sig_raw":15.7,"sig_post":15.7,"tau":171.0,"tier":"Tier1_Strict","pf":10,"b3_l2":99.5,"b4_l2":99.8,"b5_l2":100.0,"b3_l3":98.8,"b4_l3":97.8,"b5_l3":98.2,"b4_lung":33.9,"b5_lung":33.6,"b5_tot":94.8},{"id":"lung_022","vol":59.11,"sig_raw":11.5,"sig_post":11.5,"tau":171.0,"tier":"Tier1_Strict","pf":6,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":26.3,"b5_lung":26.6,"b5_tot":70.0},{"id":"lung_023","vol":4.91,"sig_raw":12.1,"sig_post":12.1,"tau":172.0,"tier":"Tier1_Strict","pf":20,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.8,"b4_lung":32.0,"b5_lung":27.0,"b5_tot":72.9},{"id":"lung_025","vol":3.92,"sig_raw":24.2,"sig_post":5.7,"tau":184.5,"tier":"Tier1_Strict","pf":11,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":23.8,"b5_lung":23.6,"b5_tot":47.3},{"id":"lung_026","vol":22.24,"sig_raw":59.3,"sig_post":8.3,"tau":175.8,"tier":"Tier1_Strict","pf":20,"b3_l2":99.5,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":94.5,"b4_l3":99.8,"b5_l3":99.5,"b4_lung":0.0,"b5_lung":0.0,"b5_tot":54.8},{"id":"lung_027","vol":29.27,"sig_raw":54.5,"sig_post":9.2,"tau":178.7,"tier":"Tier1_Strict","pf":36,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":17.2,"b5_lung":16.1,"b5_tot":74.2},{"id":"lung_028","vol":151.34,"sig_raw":46.0,"sig_post":8.4,"tau":165.0,"tier":"Tier1_Strict","pf":5,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":6.0,"b5_lung":5.2,"b5_tot":69.1},{"id":"lung_029","vol":3.49,"sig_raw":61.7,"sig_post":8.8,"tau":175.1,"tier":"Tier2_Moderate","pf":7,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":99.5,"b3_l3":97.2,"b4_l3":95.2,"b5_l3":96.0,"b4_lung":11.6,"b5_lung":11.6,"b5_tot":75.5},{"id":"lung_031","vol":70.78,"sig_raw":75.0,"sig_post":11.2,"tau":176.6,"tier":"Tier1_Strict","pf":9,"b3_l2":100.0,"b4_l2":99.2,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":96.2,"b5_l3":100.0,"b4_lung":12.8,"b5_lung":11.7,"b5_tot":50.8},{"id":"lung_033","vol":32.76,"sig_raw":58.7,"sig_post":7.9,"tau":181.0,"tier":"Tier1_Strict","pf":13,"b3_l2":1.8,"b4_l2":82.5,"b5_l2":100.0,"b3_l3":8.0,"b4_l3":76.5,"b5_l3":98.8,"b4_lung":41.2,"b5_lung":24.1,"b5_tot":77.0},{"id":"lung_034","vol":14.19,"sig_raw":51.5,"sig_post":10.1,"tau":190.9,"tier":"Tier1_Strict","pf":7,"b3_l2":100.0,"b4_l2":98.8,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":93.0,"b5_l3":98.2,"b4_lung":7.0,"b5_lung":9.2,"b5_tot":67.1},{"id":"lung_036","vol":8.13,"sig_raw":82.3,"sig_post":10.5,"tau":169.3,"tier":"Tier1_Strict","pf":8,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":98.8,"b5_l3":100.0,"b4_lung":64.8,"b5_lung":60.1,"b5_tot":97.4},{"id":"lung_037","vol":1.15,"sig_raw":18.8,"sig_post":18.8,"tau":171.0,"tier":"Tier1_Strict","pf":4,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":99.2,"b4_l3":99.8,"b5_l3":98.8,"b4_lung":22.2,"b5_lung":24.8,"b5_tot":93.0},{"id":"lung_038","vol":5.22,"sig_raw":21.2,"sig_post":21.2,"tau":171.0,"tier":"Tier1_Strict","pf":14,"b3_l2":100.0,"b4_l2":99.8,"b5_l2":99.8,"b3_l3":99.2,"b4_l3":99.0,"b5_l3":98.8,"b4_lung":70.6,"b5_lung":70.9,"b5_tot":104.3},{"id":"lung_041","vol":63.35,"sig_raw":67.8,"sig_post":8.9,"tau":188.1,"tier":"Tier1_Strict","pf":22,"b3_l2":100.0,"b4_l2":92.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":75.8,"b5_l3":100.0,"b4_lung":26.8,"b5_lung":18.1,"b5_tot":76.4},{"id":"lung_042","vol":6.02,"sig_raw":24.2,"sig_post":7.5,"tau":171.3,"tier":"Tier1_Strict","pf":19,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":99.8,"b3_l3":98.0,"b4_l3":99.2,"b5_l3":97.8,"b4_lung":41.8,"b5_lung":41.5,"b5_tot":75.4},{"id":"lung_043","vol":2.83,"sig_raw":10.3,"sig_post":10.3,"tau":169.0,"tier":"Tier1_Strict","pf":19,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":25.3,"b5_lung":20.6,"b5_tot":82.2},{"id":"lung_044","vol":12.6,"sig_raw":60.5,"sig_post":8.9,"tau":176.3,"tier":"Tier1_Strict","pf":8,"b3_l2":100.0,"b4_l2":99.2,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":96.2,"b5_l3":99.8,"b4_lung":9.2,"b5_lung":9.3,"b5_tot":35.0},{"id":"lung_045","vol":6.37,"sig_raw":50.8,"sig_post":9.1,"tau":174.9,"tier":"Tier1_Strict","pf":27,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":99.2,"b5_l3":100.0,"b4_lung":10.3,"b5_lung":8.2,"b5_tot":46.0},{"id":"lung_046","vol":10.09,"sig_raw":75.0,"sig_post":10.2,"tau":178.4,"tier":"Tier1_Strict","pf":4,"b3_l2":100.0,"b4_l2":99.5,"b5_l2":100.0,"b3_l3":99.8,"b4_l3":97.2,"b5_l3":99.8,"b4_lung":45.8,"b5_lung":45.7,"b5_tot":80.7},{"id":"lung_047","vol":5.03,"sig_raw":30.9,"sig_post":7.5,"tau":174.6,"tier":"Tier1_Strict","pf":34,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.8,"b4_lung":6.1,"b5_lung":6.5,"b5_tot":51.6},{"id":"lung_048","vol":2.66,"sig_raw":29.7,"sig_post":7.5,"tau":186.4,"tier":"Tier1_Strict","pf":8,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.5,"b4_lung":8.9,"b5_lung":8.7,"b5_tot":44.3},{"id":"lung_049","vol":4.85,"sig_raw":75.7,"sig_post":7.2,"tau":165.8,"tier":"Tier2_Moderate","pf":7,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":99.0,"b4_l3":98.2,"b5_l3":97.0,"b4_lung":52.2,"b5_lung":49.6,"b5_tot":82.8},{"id":"lung_051","vol":12.17,"sig_raw":12.7,"sig_post":12.7,"tau":188.0,"tier":"Tier1_Strict","pf":6,"b3_l2":99.5,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":93.0,"b4_l3":99.8,"b5_l3":99.8,"b4_lung":26.7,"b5_lung":27.1,"b5_tot":91.6},{"id":"lung_053","vol":370.38,"sig_raw":42.4,"sig_post":10.8,"tau":174.4,"tier":"Tier1_Strict","pf":26,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":40.0,"b5_lung":39.1,"b5_tot":103.1},{"id":"lung_054","vol":6.58,"sig_raw":71.4,"sig_post":10.1,"tau":168.6,"tier":"Tier1_Strict","pf":14,"b3_l2":100.0,"b4_l2":99.8,"b5_l2":100.0,"b3_l3":98.8,"b4_l3":95.5,"b5_l3":98.2,"b4_lung":38.7,"b5_lung":36.6,"b5_tot":91.4},{"id":"lung_055","vol":28.58,"sig_raw":60.5,"sig_post":8.8,"tau":179.2,"tier":"Tier1_Strict","pf":27,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.8,"b4_lung":31.5,"b5_lung":30.7,"b5_tot":83.7},{"id":"lung_057","vol":4.77,"sig_raw":9.7,"sig_post":9.7,"tau":168.0,"tier":"Tier1_Strict","pf":5,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":99.2,"b4_l3":99.2,"b5_l3":99.8,"b4_lung":19.4,"b5_lung":19.4,"b5_tot":70.7},{"id":"lung_058","vol":0.81,"sig_raw":45.4,"sig_post":9.1,"tau":171.1,"tier":"Tier1_Strict","pf":13,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":27.3,"b5_lung":24.7,"b5_tot":60.5},{"id":"lung_059","vol":1.56,"sig_raw":69.0,"sig_post":9.0,"tau":175.7,"tier":"Tier1_Strict","pf":20,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":99.5,"b5_l3":98.8,"b4_lung":23.5,"b5_lung":21.7,"b5_tot":88.3},{"id":"lung_061","vol":1.53,"sig_raw":56.3,"sig_post":9.2,"tau":175.7,"tier":"Tier1_Strict","pf":11,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":5.6,"b5_lung":4.4,"b5_tot":46.4},{"id":"lung_062","vol":5.0,"sig_raw":60.5,"sig_post":8.8,"tau":177.5,"tier":"Tier1_Strict","pf":24,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.5,"b4_lung":15.5,"b5_lung":15.3,"b5_tot":65.5},{"id":"lung_064","vol":90.83,"sig_raw":80.5,"sig_post":12.0,"tau":177.4,"tier":"Tier1_Strict","pf":5,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":18.4,"b5_lung":16.1,"b5_tot":60.3},{"id":"lung_065","vol":41.45,"sig_raw":20.6,"sig_post":20.6,"tau":174.0,"tier":"Tier1_Strict","pf":9,"b3_l2":99.0,"b4_l2":92.5,"b5_l2":100.0,"b3_l3":96.0,"b4_l3":86.5,"b5_l3":99.2,"b4_lung":27.0,"b5_lung":21.5,"b5_tot":85.8},{"id":"lung_066","vol":7.87,"sig_raw":49.6,"sig_post":9.8,"tau":167.8,"tier":"Tier1_Strict","pf":56,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":99.2,"b5_l3":99.8,"b4_lung":6.2,"b5_lung":5.2,"b5_tot":56.6},{"id":"lung_069","vol":0.83,"sig_raw":60.5,"sig_post":8.9,"tau":178.8,"tier":"Fallback","pf":1,"b3_l2":74.2,"b4_l2":54.5,"b5_l2":82.2,"b3_l3":60.2,"b4_l3":45.8,"b5_l3":61.2,"b4_lung":78.7,"b5_lung":85.9,"b5_tot":141.2},{"id":"lung_070","vol":2.23,"sig_raw":67.8,"sig_post":9.3,"tau":176.7,"tier":"Tier1_Strict","pf":18,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.8,"b4_lung":14.2,"b5_lung":8.4,"b5_tot":36.6},{"id":"lung_071","vol":1.68,"sig_raw":63.0,"sig_post":9.9,"tau":175.4,"tier":"Tier1_Strict","pf":13,"b3_l2":100.0,"b4_l2":99.5,"b5_l2":100.0,"b3_l3":98.5,"b4_l3":92.2,"b5_l3":98.8,"b4_lung":55.2,"b5_lung":49.3,"b5_tot":73.1},{"id":"lung_073","vol":9.47,"sig_raw":72.0,"sig_post":6.8,"tau":177.3,"tier":"Tier1_Strict","pf":13,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":19.2,"b5_lung":20.9,"b5_tot":55.8},{"id":"lung_074","vol":27.76,"sig_raw":20.6,"sig_post":20.6,"tau":173.0,"tier":"Tier1_Strict","pf":29,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":99.8,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":25.4,"b5_lung":23.3,"b5_tot":68.2},{"id":"lung_075","vol":11.37,"sig_raw":12.7,"sig_post":12.7,"tau":173.0,"tier":"Tier1_Strict","pf":33,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":100.0,"b4_lung":17.0,"b5_lung":15.9,"b5_tot":61.6},{"id":"lung_078","vol":5.66,"sig_raw":61.1,"sig_post":14.2,"tau":184.5,"tier":"Tier1_Strict","pf":3,"b3_l2":100.0,"b4_l2":91.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":81.8,"b5_l3":100.0,"b4_lung":33.7,"b5_lung":21.8,"b5_tot":43.5},{"id":"lung_079","vol":3.2,"sig_raw":53.3,"sig_post":11.1,"tau":172.5,"tier":"Tier1_Strict","pf":18,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":99.5,"b4_l3":99.8,"b5_l3":99.8,"b4_lung":13.3,"b5_lung":11.8,"b5_tot":62.7},{"id":"lung_080","vol":1.16,"sig_raw":20.0,"sig_post":20.0,"tau":184.0,"tier":"Tier1_Strict","pf":4,"b3_l2":56.5,"b4_l2":99.8,"b5_l2":100.0,"b3_l3":49.5,"b4_l3":98.5,"b5_l3":99.5,"b4_lung":30.4,"b5_lung":31.7,"b5_tot":62.4},{"id":"lung_081","vol":2.98,"sig_raw":55.7,"sig_post":10.0,"tau":185.7,"tier":"Tier2_Moderate","pf":7,"b3_l2":99.5,"b4_l2":99.2,"b5_l2":100.0,"b3_l3":97.8,"b4_l3":95.2,"b5_l3":98.8,"b4_lung":17.8,"b5_lung":18.1,"b5_tot":92.7},{"id":"lung_083","vol":1.39,"sig_raw":36.9,"sig_post":9.1,"tau":171.2,"tier":"Tier1_Strict","pf":21,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.8,"b4_lung":14.0,"b5_lung":14.1,"b5_tot":52.9},{"id":"lung_084","vol":17.56,"sig_raw":79.9,"sig_post":10.7,"tau":177.2,"tier":"Tier1_Strict","pf":18,"b3_l2":100.0,"b4_l2":99.5,"b5_l2":99.8,"b3_l3":97.5,"b4_l3":97.0,"b5_l3":99.5,"b4_lung":36.9,"b5_lung":35.8,"b5_tot":99.8},{"id":"lung_086","vol":31.27,"sig_raw":52.7,"sig_post":8.2,"tau":191.5,"tier":"Tier1_Strict","pf":25,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":99.8,"b5_l3":99.5,"b4_lung":30.6,"b5_lung":27.7,"b5_tot":91.2},{"id":"lung_092","vol":3.51,"sig_raw":46.6,"sig_post":11.6,"tau":169.1,"tier":"Tier1_Strict","pf":5,"b3_l2":93.8,"b4_l2":92.2,"b5_l2":100.0,"b3_l3":84.2,"b4_l3":72.8,"b5_l3":98.0,"b4_lung":48.6,"b5_lung":69.3,"b5_tot":116.3},{"id":"lung_093","vol":2.25,"sig_raw":78.7,"sig_post":10.5,"tau":168.4,"tier":"Tier1_Strict","pf":12,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":98.0,"b5_l3":100.0,"b4_lung":19.7,"b5_lung":12.2,"b5_tot":48.2},{"id":"lung_095","vol":4.22,"sig_raw":74.5,"sig_post":10.2,"tau":174.3,"tier":"Tier1_Strict","pf":3,"b3_l2":99.2,"b4_l2":98.8,"b5_l2":99.8,"b3_l3":97.5,"b4_l3":97.2,"b5_l3":97.8,"b4_lung":43.2,"b5_lung":41.9,"b5_tot":65.8},{"id":"lung_096","vol":0.74,"sig_raw":20.6,"sig_post":20.6,"tau":173.0,"tier":"Tier1_Strict","pf":11,"b3_l2":100.0,"b4_l2":100.0,"b5_l2":100.0,"b3_l3":100.0,"b4_l3":100.0,"b5_l3":99.8,"b4_lung":38.0,"b5_lung":36.0,"b5_tot":84.6}];
+    const HARD8_IDS = new Set(['lung_069','lung_092','lung_041','lung_033','lung_078','lung_009','lung_065','lung_015']);
+    let curFilter = 'hard8';
+
+    function renderCaseTable() {
+      const q = document.getElementById('caseSearch').value.trim().toLowerCase();
+      const sortBy = document.getElementById('caseSort').value;
+
+      let rows = CASES_DATA.filter(c => {
+        if (q && !c.id.toLowerCase().includes(q)) return false;
+        if (curFilter === 'hard8') return HARD8_IDS.has(c.id);
+        if (curFilter === 'high')  return c.sig_raw > 22.0;
+        if (curFilter === 'low')   return c.sig_raw <= 22.0;
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        if (sortBy === 'dl3_desc')  return (b.b5_l3 - b.b4_l3) - (a.b5_l3 - a.b4_l3);
+        if (sortBy === 'b4_l3_asc') return a.b4_l3 - b.b4_l3;
+        if (sortBy === 'sig_desc')  return b.sig_raw - a.sig_raw;
+        return a.id.localeCompare(b.id);
+      });
+
+      const tbody = document.getElementById('caseTableBody');
+      tbody.innerHTML = rows.map(c => {
+        const dl3 = (c.b5_l3 - c.b4_l3);
+        const dl3Str = (dl3 >= 0 ? '+' : '') + dl3.toFixed(1) + ' pp';
+        const dl3Cls = dl3 > 0.5 ? 'gain-pos' : '';
+        const tCls = c.tier === 'Tier1_Strict' ? 't-strict' : (c.tier === 'Tier2_Moderate' ? 't-mod' : 't-relax');
+        const tLbl = c.tier.replace('_', ' ');
+        return `<tr>
+          <td><code>${c.id}</code></td>
+          <td>${c.sig_raw.toFixed(1)} &rarr; <strong>${c.sig_post.toFixed(1)}</strong></td>
+          <td>${c.tau.toFixed(1)}</td>
+          <td><span class="tag-tier ${tCls}">${tLbl}</span></td>
+          <td>${c.pf}</td>
+          <td>${c.b3_l2.toFixed(1)} / ${c.b4_l2.toFixed(1)} / <strong>${c.b5_l2.toFixed(1)}</strong></td>
+          <td>${c.b3_l3.toFixed(1)} / ${c.b4_l3.toFixed(1)} / <strong>${c.b5_l3.toFixed(1)}</strong></td>
+          <td class="${dl3Cls}">${dl3Str}</td>
+          <td>${c.b4_lung.toFixed(1)} &rarr; <strong>${c.b5_lung.toFixed(1)}</strong></td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('#caseChips .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#caseChips .chip').forEach(x => x.classList.remove('active'));
+        ch.classList.add('active');
+        curFilter = ch.dataset.filter;
+        renderCaseTable();
+      });
+    });
+    document.getElementById('caseSearch').addEventListener('input', renderCaseTable);
+    document.getElementById('caseSort').addEventListener('change', renderCaseTable);
+    renderCaseTable();
+  </script>
+</body>
+</html>
